@@ -22,6 +22,7 @@ def make_response(status: int, body: bytes) -> requests.Response:
 
 
 def test_load_remote_config():
+    """Проверяет данные из HTTP-ответа, адрес и таймаут запроса."""
     response = make_response(200, b'{"debug": true}')
     with patch("src.config_sources.requests.get", return_value=response) as get:
         config = load_remote_config(CONFIG_URL)
@@ -31,6 +32,7 @@ def test_load_remote_config():
 
 
 def test_remote_config_api_error():
+    """Ожидает HTTPError при ответе 503."""
     response = make_response(503, b'{"error": "service unavailable"}')
     with (
         patch("src.config_sources.requests.get", return_value=response),
@@ -43,6 +45,7 @@ def test_remote_config_api_error():
 
 @pytest.mark.parametrize("error_type", [requests.Timeout, requests.ConnectionError])
 def test_remote_config_transport_error(error_type):
+    """Проверяет, что таймаут и сбой соединения доходят до вызывающего кода."""
     with (
         patch("src.config_sources.requests.get", side_effect=error_type),
         pytest.raises(error_type),
@@ -56,6 +59,7 @@ def repository():
 
 
 def test_load_saved_config(repository):
+    """Проверяет найденную конфигурацию и имя, переданное в репозиторий."""
     repository.find_by_name.return_value = {"debug": False}
 
     assert load_saved_config(PROFILE_NAME, repository) == {"debug": False}
@@ -63,6 +67,7 @@ def test_load_saved_config(repository):
 
 
 def test_saved_config_not_found(repository):
+    """Ожидает KeyError, если репозиторий вернул None."""
     repository.find_by_name.return_value = None
 
     with pytest.raises(KeyError) as error:
@@ -72,6 +77,7 @@ def test_saved_config_not_found(repository):
 
 
 def test_saved_config_database_error(repository):
+    """Проверяет, что загрузчик передаёт ошибку базы данных."""
     repository.find_by_name.side_effect = OperationalError("database is locked")
 
     with pytest.raises(OperationalError, match="database is locked"):

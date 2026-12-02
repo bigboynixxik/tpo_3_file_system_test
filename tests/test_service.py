@@ -10,6 +10,7 @@ CONFIG_PATH = "config.json"
 
 
 def test_load_success():
+    """Проверяет чтение JSON и параметры открытия файла."""
     opener = mock_open(read_data='{"debug": true, "retries": 3}')
     with (
         patch("src.service.os.path.exists", return_value=True) as exists,
@@ -23,6 +24,7 @@ def test_load_success():
 
 
 def test_file_not_found():
+    """Ожидает FileNotFoundError без попытки открыть файл."""
     opener = mock_open()
     with (
         patch("src.service.os.path.exists", return_value=False),
@@ -35,6 +37,7 @@ def test_file_not_found():
 
 
 def test_file_is_not_readable():
+    """Ожидает PermissionError при отказе в доступе."""
     opener = mock_open()
     opener.side_effect = PermissionError("Access denied")
     with (
@@ -46,6 +49,7 @@ def test_file_is_not_readable():
 
 
 def test_invalid_json():
+    """Ожидает JSONDecodeError при чтении повреждённого JSON."""
     opener = mock_open(read_data='{"debug": }')
     with (
         patch("src.service.os.path.exists", return_value=True),

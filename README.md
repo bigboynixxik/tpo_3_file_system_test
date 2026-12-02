@@ -1,22 +1,16 @@
 # Практическая работа № 4. Мокирование
 
-Вариант 4 посвящён загрузке конфигурации из JSON-файла. В проект также включены два коротких примера для общих пунктов задания о мокировании HTTP и репозитория.
+Вариант 4 — загрузка настроек из JSON-файла. В тестах подменил проверку наличия файла и его открытие. Проверил чтение корректного JSON. Отдельно проверил, что загрузчик выдаёт нужную ошибку, если файла нет, его нельзя открыть или JSON повреждён. Файловые тесты лежат в [tests/test_service.py](tests/test_service.py).
+
+Для общих пунктов задания добавил примеры с HTTP-запросом и поиском конфигурации в репозитории. Они лежат в [tests/test_config_sources.py](tests/test_config_sources.py). Разбор и ответы на контрольные вопросы — в [report.md](report.md).
 
 ## Запуск тестов
-
-Команды выполняются из корня проекта. Проверено на Python 3.13.1, pytest 8.3.3 и requests 2.32.3.
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
-Если окружение с зависимостями уже настроено, достаточно последней команды. Для запуска только тестов варианта укажите `tests/test_service.py` вместо `tests/`.
-
-## Структура
-
-- [src/service.py](src/service.py) — загрузчик конфигурации из задания.
-- [tests/test_service.py](tests/test_service.py) — успешное чтение, отсутствие файла, ошибка доступа и некорректный JSON.
-- [src/config_sources.py](src/config_sources.py) и [tests/test_config_sources.py](tests/test_config_sources.py) — примеры с HTTP и репозиторием.
-- [report.md](report.md) — анализ подхода и ответы на контрольные вопросы.
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/ -v
+```
